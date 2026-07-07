@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COTI Confidential Ledger — Interactive Demo</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #121829;
+    --panel-2: #1a2238;
+    --aci: #00e0b8;       /* COTI accent */
+    --aci-2: #6c5ce7;
+    --text: #e6ecff;
+    --muted: #8b95b5;
+    --good: #2ecc71;
+    --warn: #ffb347;
+    --line: #26304d;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #16203a 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    padding: 28px 22px 14px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--aci);
+    border: 1px solid var(--aci);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 6px 0 6px; line-height: 1.2; }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--aci), var(--aci-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); max-width: 640px; }
+  main { max-width: 980px; margin: 0 auto; padding: 10px 22px 60px; }
+  .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+  @media (max-width: 760px){ .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .card h2 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input, select, textarea {
+    width: 100%; background: #0c1120; border: 1px solid var(--line);
+    color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 14px;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--aci); }
+  button {
+    cursor: pointer; border: none; border-radius: 10px; padding: 11px 16px;
+    font-size: 14px; font-weight: 600; color: #04130f;
+    background: linear-gradient(90deg, var(--aci), #1fd4b0);
+    transition: transform .06s ease, filter .15s ease;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(1px); }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+  .balance {
+    font-family: var(--mono); font-size: 26px; letter-spacing: .5px;
+    background: #0c1120; border: 1px dashed var(--line); border-radius: 12px;
+    padding: 14px; text-align: center; color: var(--aci);
+  }
+  .balance small { color: var(--muted); font-size: 12px; display:block; letter-spacing: 0; }
+  .shield {
+    margin: 14px 0; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: #0c1120;
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+    word-break: break-all;
+  }
+  .shield b { color: var(--aci); }
+  .log {
+    margin-top: 12px; font-family: var(--mono); font-size: 12.5px;
+    background: #0c1120; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; height: 168px; overflow: auto;
+  }
+  .log div { padding: 3px 0; border-bottom: 1px solid #161d30; }
+  .log .t { color: var(--muted); }
+  .log .ok { color: var(--good); }
+  .log .acc { color: var(--aci); }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color: var(--muted); }
+  .features { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:18px; }
+  @media (max-width:760px){ .features{ grid-template-columns:1fr; } }
+  .feat { background: var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .feat h3 { margin:0 0 6px; font-size:14px; color: var(--aci); }
+  .feat p { margin:0; font-size:13px; color: var(--muted); }
+  .note { font-size:12px; color: var(--muted); margin-top:10px; }
+  footer { max-width:980px; margin:0 auto; padding: 0 22px 40px; color: var(--muted); font-size:12px; }
+  a { color: var(--aci); }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">COTI · Confidential Finance</span>
+  <h1><span class="grad">Confidential Ledger</span> — Interactive Demo</h1>
+  <p class="sub">
+    A hands-on simulation of COTI's privacy-preserving transactions. Balances and amounts
+    stay encrypted inside a Trusted Execution Environment (TEE) — only you and the recipient
+    (with a viewing key) can see the real numbers. Everyone else sees ciphertext.
+  </p>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- LEFT: wallet + send -->
+    <section class="card">
+      <h2>Your Confidential Wallet <small>· simulated mainnet</small></h2>
+
+      <label>Your address (COTI mainnet)</label>
+      <input id="addr" value="coti1q9w4x…k3p7" readonly />
+
+      <label>Your viewing key (reveals your balances)</label>
+      <input id="vkey" value="vk_8f2c…a91e" readonly />
+
+      <div class="balance" id="balanceBox">
+        •••••••• <small>encrypted balance (visible only with viewing key)</small>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="ghost" id="revealBtn">Reveal balance (use viewing key)</button>
+        <button class="ghost" id="hideBtn">Hide balance</button>
+      </div>
+
+      <h2 style="margin-top:22px;">Send a Confidential Transfer</h2>
+      <label>Recipient address</label>
+      <input id="to" placeholder="coti1r…9z" value="coti1r2d6…m4q0" />
+
+      <div class="row">
+        <div>
+          <label>Amount (COTI)</label>
+          <input id="amount" type="number" min="0" step="0.1" value="125.5" />
+        </div>
+        <div>
+          <label>Memo (optional)</label>
+          <input id="memo" placeholder="Thanks!" value="Lunch split" />
+        </div>
+      </div>
+
+      <div class="shield" id="shield">
+        🔒 Transaction ciphertext appears here after you click <b>Send</b>.
+      </div>
+
+      <div class="row">
+        <button id="sendBtn">Send confidential transfer</button>
+        <button class="ghost" id="recvBtn">Recipient: decrypt</button>
+      </div>
+      <p class="note">
+        The sender encrypts the amount with the recipient's viewing key. On-chain, only
+        ciphertext is published. The recipient decrypts it locally — the public ledger never
+        reveals the amount.
+      </p>
+    </section>
+
+    <!-- RIGHT: ledger + log -->
+    <section class="card">
+      <h2>Public Ledger <small>· what observers see</small></h2>
+      <div class="shield" id="ledger">
+        block #4,201,889<br/>
+        tx: <b>0x9af3…c1</b> → from <b>coti1q9…k3p7</b> → to <b>coti1r2…m4q0</b><br/>
+        value: <b>0xENCRYPTED</b> · status: confirmed
+      </div>
+      <p class="note">Observers see addresses and that a transfer happened — but never the amount.</p>
+
+      <h2 style="margin-top:18px;">Event Log</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+
+  <div class="features">
+    <div class="feat">
+      <h3>TEE Encryption</h3>
+      <p>Balances computed inside a hardware-isolated Trusted Execution Environment. Even node operators can't read them.</p>
+    </div>
+    <div class="feat">
+      <h3>Viewing Keys</h3>
+      <p>Selective disclosure: share a viewing key with an auditor or counterparty without exposing your whole wallet.</p>
+    </div>
+    <div class="feat">
+      <h3>EVM Compatible</h3>
+      <p>COTI is an EVM chain — your favorite Solidity tools and wallets work, now with confidentiality built in.</p>
+    </div>
+  </div>
+
+  <footer>
+    Demo built for the <b>Vibe Coding Challenge</b>. Simulated data only — no real keys, no real funds.
+    Learn more at <a href="https://coti.io" target="_blank" rel="noopener">coti.io</a>.
+  </footer>
+</main>
+
+<script>
+  // ---- tiny helpers ----
+  const $ = (id) => document.getElementById(id);
+  const rndHex = (n) => Array.from({length:n}, () => "0123456789abcdef"[Math.floor(Math.random()*16)]).join("");
+  const now = () => new Date().toLocaleTimeString();
+
+  // fake encrypted balance blob (deterministic-looking)
+  const ENC_BALANCE = "0xC0T1" + rndHex(40).toUpperCase();
+
+  function log(msg, cls="") {
+    const el = $("log");
+    const d = document.createElement("div");
+    d.innerHTML = `<span class="t">[${now()}]</span> <span class="${cls}">${msg}</span>`;
+    el.prepend(d);
+  }
+
+  // ---- balance reveal/hide ----
+  let revealed = false;
+  const REAL_BAL = 1840.27;
+  $("revealBtn").onclick = () => {
+    revealed = true;
+    $("balanceBox").innerHTML = REAL_BAL.toLocaleString() + " COTI <small>decrypted via viewing key</small>";
+    log("Balance decrypted with viewing key ✓", "ok");
+  };
+  $("hideBtn").onclick = () => {
+    revealed = false;
+    $("balanceBox").innerHTML = "•••••••• <small>encrypted balance (visible only with viewing key)</small>";
+    log("Balance re-encrypted (hidden from observers)", "acc");
+  };
+
+  // ---- send confidential transfer ----
+  $("sendBtn").onclick = () => {
+    const to = $("to").value.trim() || "coti1r2…m4q0";
+    const amt = parseFloat($("amount").value) || 0;
+    const memo = $("memo").value.trim();
+    if (amt <= 0) { log("⚠ Amount must be > 0", "acc"); return; }
+
+    const cipher = "0x" + rndHex(56).toUpperCase();
+    $("shield").innerHTML =
+      `🔒 <b>Encrypted payload</b> (sent to ${to})<br/>` +
+      `ciphertext: <b>${cipher}</b><br/>` +
+      `memo_cipher: <b>0x${rndHex(24).toUpperCase()}</b><br/>` +
+      `signed with sender viewing key ✓`;
+
+    // public ledger shows ciphertext only
+    $("ledger").innerHTML =
+      `block #${(4201889 + Math.floor(Math.random()*50))}<br/>` +
+      `tx: <b>0x${rndHex(6)}…${rndHex(4)}</b> → from <b>coti1q9…k3p7</b> → to <b>${to}</b><br/>` +
+      `value: <b>0xENCRYPTED</b> · status: confirmed`;
+
+    log(`Sent ${amt} COTI → ${to} (amount encrypted on-chain)`, "ok");
+    if (memo) log(`memo "${memo}" encrypted for recipient only`, "acc");
+  };
+
+  // ---- recipient decrypt (simulated) ----
+  $("recvBtn").onclick = () => {
+    const amt = parseFloat($("amount").value) || 0;
+    const memo = $("memo").value.trim();
+    log(`Recipient decrypted transfer: ${amt} COTI${memo ? ' · "'+memo+'"' : ''}`, "ok");
+    $("shield").innerHTML += `<br/><br/>🔓 <b>Recipient view:</b> +${amt} COTI${memo ? ' · "'+memo+'"' : ''} (decrypted locally)`;
+  };
+
+  // ---- init ----
+  log("Wallet initialized in confidential mode", "acc");
+  log("TEE ready · balances encrypted by default", "ok");
+</script>
+</body>
+</html>
